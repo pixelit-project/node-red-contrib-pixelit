@@ -1,0 +1,104 @@
+<script type="text/javascript">
+    RED.nodes.registerType('Bar', {
+        category: 'Pixel It',
+        color: '#47c0e8',
+        defaults: {
+            name: { value: '' },
+            startX: { value: '0', required: true },
+            startY: { value: '7', required: true },
+            x2: { value: '31', required: true },
+            y2: { value: '7', required: true },
+            color: { value: '#FFFFFF', required: true },
+            effect: { value: 'solid' },
+            gradientEnd: { value: '#FF0088' },
+            gradientDirection: { value: '' },
+            gradientCycleMs: { value: '' },
+            pixelColors: { value: '' }
+        },
+        inputs: 1,
+        outputs: 1,
+        icon: 'spaceInvader.png',
+        label: function () {
+            return this.name || 'Bar';
+        },
+        oneditprepare: function () {
+            const effect = $('#node-input-effect');
+            function updateFields() {
+                const value = effect.val();
+                $('#pixelit-bar-gradient-end').toggle(value === 'gradient');
+                $('#pixelit-bar-direction, #pixelit-bar-cycle').toggle(value !== 'solid');
+            }
+            effect.on('change', updateFields);
+            updateFields();
+        }
+    });
+</script>
+
+<script type="text/x-red" data-template-name="Bar">
+    <div class="form-row">
+        <label for="node-input-name">Name</label>
+        <input type="text" id="node-input-name">
+    </div>
+    <div class="form-row">
+        <label for="node-input-startX">Start X</label>
+        <input type="text" id="node-input-startX">
+    </div>
+    <div class="form-row">
+        <label for="node-input-startY">Start Y</label>
+        <input type="text" id="node-input-startY">
+    </div>
+    <div class="form-row">
+        <label for="node-input-x2">End X</label>
+        <input type="text" id="node-input-x2">
+    </div>
+    <div class="form-row">
+        <label for="node-input-y2">End Y</label>
+        <input type="text" id="node-input-y2">
+    </div>
+    <div class="form-row">
+        <label for="node-input-color">Base color</label>
+        <input type="text" id="node-input-color" placeholder="#FFFFFF">
+    </div>
+    <div class="form-row">
+        <label for="node-input-effect">Color effect</label>
+        <select id="node-input-effect">
+            <option value="solid">Solid</option>
+            <option value="gradient">Gradient</option>
+            <option value="rainbow">Rainbow</option>
+        </select>
+    </div>
+    <div class="form-row" id="pixelit-bar-gradient-end">
+        <label for="node-input-gradientEnd">End color</label>
+        <input type="text" id="node-input-gradientEnd" placeholder="#FF0088">
+    </div>
+    <div class="form-row" id="pixelit-bar-direction">
+        <label for="node-input-gradientDirection">Direction</label>
+        <select id="node-input-gradientDirection">
+            <option value="">Start to end</option>
+            <option value="leftToRight">Left to right</option>
+            <option value="rightToLeft">Right to left</option>
+            <option value="topToBottom">Top to bottom</option>
+            <option value="bottomToTop">Bottom to top</option>
+            <option value="topLeftToBottomRight">Top left to bottom right</option>
+            <option value="bottomRightToTopLeft">Bottom right to top left</option>
+            <option value="topRightToBottomLeft">Top right to bottom left</option>
+            <option value="bottomLeftToTopRight">Bottom left to top right</option>
+        </select>
+    </div>
+    <div class="form-row" id="pixelit-bar-cycle">
+        <label for="node-input-gradientCycleMs">Cycle (ms)</label>
+        <input type="text" id="node-input-gradientCycleMs" placeholder="Static">
+    </div>
+    <div class="form-row">
+        <label for="node-input-pixelColors">LED colors</label>
+        <input type="text" id="node-input-pixelColors" placeholder='[null, "#FFFFFF"]'>
+    </div>
+</script>
+
+<script type="text/x-red" data-help-name="Bar">
+    <p>Appends a line to <code>msg.bars</code>. Chain Bar nodes to draw multiple lines on the same screen before sending it through Alert Screen or Screen Data Update to Core.</p>
+    <p>Set the start and end coordinates and a base color. Gradient and Rainbow support eight directions, or follow the line from start to end. For a moving effect, enter a cycle from 250 to 60000 ms. Leave it blank for static colors.</p>
+    <p>LED colors takes a JSON array of up to 64 colors, counted from the line's start. Use <code>null</code> to keep the regular color at that position. Coordinates, colors, cycle and LED colors accept message references such as <code>{{msg.payload}}</code>.</p>
+    <p>Color effects and LED overrides require compatible PixelIt firmware. Bars are hidden during scrolling text frames.</p>
+    <p>See <a href="https://pixelit-project.github.io/nodered.html#bar">PixelIt documentation</a>.</p>
+</script>

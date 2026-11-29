@@ -20,6 +20,7 @@
         "version": ">=2.0.0",
         "nodes": {
             "alertScreen": "pixelit/alertScreen.js",
+            "bar": "pixelit/bar.js",
             "bitmap": "pixelit/bitmap.js",
             "bitmapAnimation": "pixelit/bitmapAnimation.js",
             "clock": "pixelit/clock.js",

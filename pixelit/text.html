@@ -38,13 +38,28 @@
             },
             incolorB: {
                 value: "255"
-            }
+            },
+            effect: { value: 'solid' },
+            gradientEnd: { value: '#FF0088' },
+            gradientDirection: { value: '' },
+            gradientCycleMs: { value: '' },
+            characterColors: { value: '' }
         },
         inputs: 1,
         outputs: 1,
         icon: "spaceInvader.png",
         label: function () {
             return this.name || "Text";
+        },
+        oneditprepare: function () {
+            const effect = $('#node-input-effect');
+            function updateFields() {
+                const value = effect.val();
+                $('#pixelit-text-gradient-end').toggle(value === 'gradient');
+                $('#pixelit-text-direction, #pixelit-text-cycle').toggle(value !== 'solid');
+            }
+            effect.on('change', updateFields);
+            updateFields();
         }
     });
 </script>
@@ -108,8 +123,44 @@
         <label for="node-input-incolorB"><i class="icon-tag"></i> Color B</label>
         <input type="text" id="node-input-incolorB">
     </div>
+    <div class="form-row">
+        <label for="node-input-effect">Color effect</label>
+        <select id="node-input-effect">
+            <option value="solid">Solid</option>
+            <option value="gradient">Gradient</option>
+            <option value="rainbow">Rainbow</option>
+        </select>
+    </div>
+    <div class="form-row" id="pixelit-text-gradient-end">
+        <label for="node-input-gradientEnd">End color</label>
+        <input type="text" id="node-input-gradientEnd" placeholder="#FF0088">
+    </div>
+    <div class="form-row" id="pixelit-text-direction">
+        <label for="node-input-gradientDirection">Direction</label>
+        <select id="node-input-gradientDirection">
+            <option value="">By character</option>
+            <option value="leftToRight">Left to right</option>
+            <option value="rightToLeft">Right to left</option>
+            <option value="topToBottom">Top to bottom</option>
+            <option value="bottomToTop">Bottom to top</option>
+            <option value="topLeftToBottomRight">Top left to bottom right</option>
+            <option value="bottomRightToTopLeft">Bottom right to top left</option>
+            <option value="topRightToBottomLeft">Top right to bottom left</option>
+            <option value="bottomLeftToTopRight">Bottom left to top right</option>
+        </select>
+    </div>
+    <div class="form-row" id="pixelit-text-cycle">
+        <label for="node-input-gradientCycleMs">Cycle (ms)</label>
+        <input type="text" id="node-input-gradientCycleMs" placeholder="Static">
+    </div>
+    <div class="form-row">
+        <label for="node-input-characterColors">Character colors</label>
+        <input type="text" id="node-input-characterColors" placeholder='[null, "#FFFFFF"]'>
+    </div>
 </script>
 
 <script type="text/x-red" data-help-name="Text">
+    <p>Choose Solid, Gradient or Rainbow. For Gradient, set a base hex color or RGB channels and an end color. Choose a direction or leave it set to By character. For motion, enter a whole number from 250 to 60000 ms. Without a direction, a moving effect follows the text from left to right.</p>
+    <p>Character colors takes a JSON array of up to 64 hex colors, counted from the first displayed character, including spaces. Use <code>null</code> to keep the regular color at a position. End color, cycle and character colors accept message references such as <code>{{msg.payload}}</code>. Color effects require compatible PixelIt firmware.</p>
     <p>For more information please visit the <a href="https://www.bastelbunker.de/pixel-it/">Blog</a>, <a href="https://pixelit-project.github.io/nodered.html#text">Documentation</a> or <a href="https://github.com/pixelit-project/PixelIt/discussions">Forum</a></p>    
 </script>

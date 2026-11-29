@@ -29,7 +29,7 @@ function build(file, config = {}, credentials, fetchImpl = async () => { throw n
     const source = fs.readFileSync(path.join(__dirname, '../pixelit', file), 'utf8');
     const sandbox = {
         module: { exports: {} }, console: { log() {} },
-        require: () => require('../pixelit/lib/tools'),
+        require: request => require(path.join(__dirname, '../pixelit', request)),
         fetch: fetchImpl, AbortController, AbortSignal, Buffer,
         setTimeout(fn, delay) { const id = ++timerId; timers.set(id, { fn, delay }); return id; },
         clearTimeout: id => timers.delete(id)
@@ -469,4 +469,92 @@ test('failed animation downloads use the 8x8 fallback dimensions', async () => {
     const output = JSON.parse(core.sent[0].payload).bitmapAnimation;
     assert.deepEqual(output.size, { width: 8, height: 8 });
     assert.equal(output.data[0].length, 64);
+});
+
+test('Bar nodes append colored lines and Core forwards their effects', async () => {
+    const base = { startX: '0', startY: '7', x2: '31', y2: '7', color: '#00AAFF' };
+    const gradient = build('bar.js', {
+        ...base, effect: 'gradient', gradientEnd: '#FF0088', gradientDirection: 'leftToRight',
+        gradientCycleMs: '{{msg.payload.cycle}}', pixelColors: '{{msg.payload.colors}}'
+    });
+    const rainbow = build('bar.js', { ...base, startY: 6, y2: 6, effect: 'rainbow' });
+    const first = { position: { x: 0, y: 5, x2: 31, y2: 5 }, hexColor: '#FFFFFF' };
+    gradient.handlers.input({ topic: 'matrix_control', bar: first, payload: { cycle: 2400, colors: [null, '#FFFFFF'] } });
+    rainbow.handlers.input(gradient.sent[0]);
+    const core = build('core.js');
+    await core.handlers.input(rainbow.sent[0]);
+    const wire = JSON.parse(core.sent[0].payload);
+    assert.deepEqual(wire.bar, first);
+    assert.deepEqual(wire.bars, [
+        {
+            position: { x: 0, y: 7, x2: 31, y2: 7 }, hexColor: '#00AAFF',
+            gradientEnd: '#FF0088', gradientDirection: 'leftToRight', gradientCycleMs: 2400,
+            pixelColors: [null, '#FFFFFF']
+        },
+        { position: { x: 0, y: 6, x2: 31, y2: 6 }, hexColor: '#00AAFF', rainbow: true }
+    ]);
+});
+
+test('Bar rejects invalid options without sending a partial message', () => {
+    const base = { startX: '0', startY: '7', x2: '31', y2: '7', color: '#00AAFF', effect: 'rainbow' };
+    for (const options of [
+        { startX: '1.5' }, { gradientCycleMs: '249' }, { gradientCycleMs: '{{msg.missing}}' },
+        { pixelColors: '["blue"]' }, { pixelColors: JSON.stringify(Array(65).fill(null)) }
+    ]) {
+        const bar = build('bar.js', { ...base, ...options });
+        const msg = { bars: [] };
+        let error;
+        bar.handlers.input(msg, undefined, value => { error = value; });
+        assert.ok(error?.message);
+        assert.equal(msg.bars.length, 0);
+        assert.equal(bar.sent.length, 0);
+    }
+    const bar = build('bar.js', base);
+    bar.handlers.input({ bar: {}, bars: Array(31).fill({}) });
+    assert.match(bar.errors[0].message, /32 bars/);
+});
+
+test('Core rejects a screen with bar effects that exceeds the payload budget', async () => {
+    const core = build('core.js');
+    let error;
+    const line = {
+        position: { x: 0, y: 7, x2: 31, y2: 7 },
+        rainbow: true,
+        pixelColors: Array(64).fill('#FFFFFF')
+    };
+    await core.handlers.input({ topic: 'matrix_control', bars: Array(32).fill(line) },
+        undefined, value => { error = value; });
+    assert.match(error.message, /payload budget/);
+    assert.equal(core.sent.length, 0);
+});
+
+test('Text color effects survive Core serialization and old flows keep their payload', async () => {
+    const config = {
+        intextString: 'A B', incolorHex: '#00AAFF', incolorR: '255', incolorG: '255', incolorB: '255',
+        inposX: '0', inposY: '1', inscrollText: 'false', incenterText: 'false', inbigFont: 'false'
+    };
+    for (const [options, expected] of [
+        [{}, {}],
+        [{ effect: 'gradient', gradientEnd: '{{msg.payload.end}}', gradientDirection: 'topToBottom',
+            gradientCycleMs: '2400', characterColors: '["#FFFFFF",null,"#FFD000"]' },
+        { gradientEnd: '#FF0088', gradientDirection: 'topToBottom', gradientCycleMs: 2400,
+            characterColors: ['#FFFFFF', null, '#FFD000'] }],
+        [{ effect: 'rainbow', characterColors: '{{msg.payload.colors}}' },
+        { rainbow: true, characterColors: ['#FFFFFF', null] }]
+    ]) {
+        const text = build('text.js', { ...config, ...options });
+        text.handlers.input({ topic: 'matrix_control', payload: { end: '#FF0088', colors: ['#FFFFFF', null] } });
+        const core = build('core.js');
+        await core.handlers.input(text.sent[0]);
+        const wire = JSON.parse(core.sent[0].payload).text;
+        assert.deepEqual(wire, {
+            textString: 'A B', bigFont: 'false', scrollText: false, scrollTextDelay: null,
+            centerText: false, position: { x: 0, y: 1 }, hexColor: '#00AAFF',
+            color: { r: 255, g: 255, b: 255 }, ...expected
+        });
+    }
+    const invalid = build('text.js', { ...config, effect: 'rainbow', gradientCycleMs: '10' });
+    invalid.handlers.input({ text: { textString: 'original' } });
+    assert.match(invalid.errors[0].message, /Color cycle/);
+    assert.equal(invalid.sent.length, 0);
 });

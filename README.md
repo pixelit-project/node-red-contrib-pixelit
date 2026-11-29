@@ -47,6 +47,7 @@ built-in Node-RED nodes:
 
 - [quick-start.json](examples/quick-start.json): Screen Init, Text, Alert Screen and Core.
 - [playlist.json](examples/playlist.json): Clock, Bitmap, Screen Data Update and Playlist Update. Store both screens before starting playback; an empty playlist stops rotation.
+- [bar-effects.json](examples/bar-effects.json): Two Bar nodes with a moving gradient, a rainbow and a fixed LED override.
 - [animations.json](examples/animations.json): Bitmap Animation and Switch Animation, using inline frames without API downloads.
 - [controls.json](examples/controls.json): Matrix Control, Sound, GPIO Control and Matrix Config. Review the GPIO pin, audio hardware and all configuration fields before sending to a device. Debug is disabled because configuration messages can contain credentials.
 
@@ -55,6 +56,38 @@ deploying only prepares the examples. Set an IP for HTTP or connect an MQTT Out
 node using `msg.topic` to control a device. `npm run check` checks JSON, wire
 references and coverage of all registered non-config node types, including nested
 example directories.
+
+## Text color effects
+
+Open **Text** and choose **Solid**, **Gradient** or **Rainbow**. For a gradient,
+set the end color. Leave the direction set to **By character** for static
+per-character coloring, or select one of eight directions. Set **Cycle** to
+250–60000 ms for motion. When no direction is selected, a moving effect goes
+left to right.
+
+**Character colors** accepts a JSON array such as `["#FFFFFF", null, "#FFD000"]`
+for the first 64 displayed characters, including spaces. Entries set to `null`
+inherit the effect. End color, cycle and character colors accept message
+references. The new effects require compatible PixelIt firmware.
+
+## Bar color effects
+
+Add a **Bar** node after **Screen Init**. Chain several Bar nodes to draw them
+in order, then use **Alert Screen** or **Screen Data Update** before **Core**.
+Each node appends a line to `msg.bars`; it preserves any existing `msg.bar` and
+earlier lines. A Function node can also supply the firmware-format properties.
+
+Set the start and end coordinates and choose **Solid**, **Gradient** or
+**Rainbow**. For a gradient or rainbow, select one of eight directions or
+leave **Start to end** selected. Leave **Cycle** blank for static colors or
+use 250–60000 ms for motion. **LED colors** accepts a JSON array of up to 64
+colors such as `[null, "#FFFFFF"]`, counted from the line's start. Entries set
+to `null` inherit the effect. Coordinates, colors, cycle and LED colors also
+accept message references such as `{{msg.payload}}`.
+
+Color effects and LED overrides require compatible PixelIt firmware. Bars
+are hidden during scrolling text. Each screen can contain up to 32 bars
+added by Bar nodes, within the device payload budget.
 
 ## Screen transitions
 
@@ -121,6 +154,11 @@ npm 11. The first successful publish validates the npm trusted publisher; remove
 unused legacy publishing tokens after confirming that it succeeded.
 
 ## Changelog
+
+### Unreleased
+
+-   Add a Bar node with gradients, rainbows, color cycles and individual LED colors.
+-   Add gradients, rainbows, color cycles and individual character colors to Text.
 
 ### 0.6.0 (2026-11-13)
 

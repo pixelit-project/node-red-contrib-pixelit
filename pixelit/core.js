@@ -461,7 +461,20 @@ module.exports = (red) => {
                         }
                     }
 
-                    return JSON.stringify(jsonObj);
+                    const payload = JSON.stringify(jsonObj);
+                    const bars = Array.isArray(jsonObj.bars) ? jsonObj.bars : [];
+                    const hasBarEffects = bar => bar && (
+                        bar.gradientEnd !== undefined || bar.rainbow !== undefined || bar.pixelColors !== undefined
+                    );
+                    const text = jsonObj.text;
+                    const textEffects = text && (
+                        text.gradientEnd !== undefined || text.rainbow !== undefined || text.characterColors !== undefined
+                    );
+                    if ((textEffects || hasBarEffects(jsonObj.bar) || bars.some(hasBarEffects)) &&
+                        Buffer.byteLength(payload) > 12_288) {
+                        throw new Error('Screen with color effects exceeds the ESP8266 payload budget');
+                    }
+                    return payload;
                 }
 
                 function createConfigJson(msg) {

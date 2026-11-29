@@ -1,0 +1,164 @@
+[
+  {
+    "id": "pixelit-bars-example",
+    "type": "tab",
+    "label": "PixelIt bar effects",
+    "disabled": false,
+    "info": "Configure Core or connect MQTT Out. Click Display bars to send a five-second alert."
+  },
+  {
+    "id": "pixelit-bars-inject",
+    "type": "inject",
+    "name": "Display bars",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "",
+    "payloadType": "date",
+    "once": false,
+    "repeat": "",
+    "x": 140,
+    "y": 100,
+    "wires": [
+      [
+        "pixelit-bars-init"
+      ]
+    ],
+    "z": "pixelit-bars-example"
+  },
+  {
+    "id": "pixelit-bars-init",
+    "type": "Screen Init",
+    "name": "Five seconds",
+    "inscreenName": "bars",
+    "induration": "5",
+    "x": 330,
+    "y": 100,
+    "wires": [
+      [
+        "pixelit-bars-gradient"
+      ]
+    ],
+    "z": "pixelit-bars-example"
+  },
+  {
+    "id": "pixelit-bars-gradient",
+    "type": "Bar",
+    "name": "Moving gradient",
+    "x2": "31",
+    "y2": "6",
+    "color": "#00AAFF",
+    "effect": "gradient",
+    "gradientEnd": "#FF0088",
+    "gradientDirection": "leftToRight",
+    "gradientCycleMs": "2400",
+    "pixelColors": "[null,\"#FFFFFF\"]",
+    "wires": [
+      [
+        "pixelit-bars-rainbow"
+      ]
+    ],
+    "z": "pixelit-bars-example",
+    "startX": "0",
+    "startY": "6",
+    "x": 500,
+    "y": 100
+  },
+  {
+    "id": "pixelit-bars-rainbow",
+    "type": "Bar",
+    "name": "Rainbow",
+    "x2": "31",
+    "y2": "7",
+    "color": "#FFFFFF",
+    "effect": "rainbow",
+    "gradientEnd": "#FF0088",
+    "gradientDirection": "rightToLeft",
+    "gradientCycleMs": "",
+    "pixelColors": "",
+    "wires": [
+      [
+        "pixelit-bars-text"
+      ]
+    ],
+    "z": "pixelit-bars-example",
+    "startX": "0",
+    "startY": "7",
+    "x": 670,
+    "y": 100
+  },
+  {
+    "id": "pixelit-bars-text",
+    "type": "Text",
+    "z": "pixelit-bars-example",
+    "name": "Colored text",
+    "intextString": "PixelIt",
+    "inbigFont": "false",
+    "inscrollText": "false",
+    "incenterText": "false",
+    "inposX": "0",
+    "inposY": "0",
+    "incolorHex": "#00AAFF",
+    "incolorR": "255",
+    "incolorG": "255",
+    "incolorB": "255",
+    "effect": "gradient",
+    "gradientEnd": "#FF0088",
+    "gradientDirection": "topToBottom",
+    "gradientCycleMs": "1600",
+    "characterColors": "[\"#FFFFFF\",null,\"#FFD000\"]",
+    "x": 850,
+    "y": 100,
+    "wires": [
+      [
+        "pixelit-bars-alert"
+      ]
+    ]
+  },
+  {
+    "id": "pixelit-bars-alert",
+    "type": "Alert Screen",
+    "name": "Show bars",
+    "x": 390,
+    "y": 180,
+    "wires": [
+      [
+        "pixelit-bars-core"
+      ]
+    ],
+    "z": "pixelit-bars-example"
+  },
+  {
+    "id": "pixelit-bars-core",
+    "type": "Core",
+    "name": "Set your PixelIt IP",
+    "ip": "",
+    "uuid": "",
+    "masterTopic": "pixelit",
+    "x": 590,
+    "y": 180,
+    "wires": [
+      [
+        "pixelit-bars-debug"
+      ]
+    ],
+    "z": "pixelit-bars-example"
+  },
+  {
+    "id": "pixelit-bars-debug",
+    "type": "debug",
+    "name": "PixelIt MQTT message",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "x": 850,
+    "y": 180,
+    "wires": [],
+    "z": "pixelit-bars-example"
+  }
+]
