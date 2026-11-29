@@ -141,17 +141,33 @@ checked in a real Node-RED installation before release.
 
 ## Publishing releases
 
-The `release.yml` workflow publishes through npm Trusted Publishing (GitHub
-OIDC), without an `NPM_TOKEN` secret. The npm package's trusted publisher must
-allow `npm publish` for `pixelit-project/node-red-contrib-pixelit` and workflow
-filename `release.yml`, with no environment name.
+Push a release tag on the current default branch tip. Both `v0.7.0` and
+`0.7.0` are accepted. Add release notes under **Unreleased** below, commit
+them on the default branch, then create and push the tag.
 
-Bump the version in `package.json` and `package-lock.json`, commit and push the
-changes, then publish a GitHub release whose tag matches that version (for
-example `v0.4.1`). Draft releases do not publish. The workflow verifies the tag,
-installs dependencies, runs checks and tests, and publishes using Node.js 24 and
-npm 11. The first successful publish validates the npm trusted publisher; remove
-unused legacy publishing tokens after confirming that it succeeded.
+```sh
+git tag v0.7.0
+git push origin v0.7.0
+```
+
+The workflow sets the version in `package.json` and `package-lock.json`,
+validates the package, and updates the default branch and tag together. A
+stable release moves **Unreleased** to a dated version section. Tags such as
+`v0.7.0-beta.1` and `v0.7.0-rc.1` use **Unreleased** for their notes and leave
+it in place. Stable releases publish to npm's `latest` dist-tag, and beta
+and RC releases publish to `next`.
+
+The prepared tag starts a separate publication run so npm provenance
+references the commit being published. The run publishes to npm and then
+creates the GitHub release. If publication fails after preparation, dispatch
+**Release** on the prepared tag to retry. The workflow skips an npm version
+that is already present with matching package integrity. Fetch the updated
+tag after the workflow finishes.
+
+npm Trusted Publishing must allow `npm publish` for
+`pixelit-project/node-red-contrib-pixelit` using workflow file `release.yml`
+with no environment name. GitHub branch and tag rules must permit the
+Actions token to update both refs and dispatch publication.
 
 ## Changelog
 
