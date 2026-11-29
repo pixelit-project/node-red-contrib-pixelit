@@ -173,6 +173,8 @@ Actions token to update both refs and dispatch publication.
 
 ### Unreleased
 
+### 1.0.1 (2026-11-29)
+
 -   Add a Bar node with gradients, rainbows, color cycles and individual LED colors.
 -   Add gradients, rainbows, color cycles and individual character colors to Text.
 
